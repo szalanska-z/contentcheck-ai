@@ -1,14 +1,23 @@
 import type { BetterAuthOptions } from 'better-auth'
 import { emailTasks } from './email'
 
-export function authOptions(production: boolean, sendEmail?: (to: string, subject: string, text: string) => Promise<void>) {
+export function getRegistrationSettings(production: boolean, emailEnabled: boolean, allowUnverified: boolean) {
+  return {
+    registrationAvailable: !production || emailEnabled || allowUnverified,
+    emailEnabled,
+    requireEmailVerification: production && (emailEnabled || !allowUnverified),
+  }
+}
+
+export function authOptions(production: boolean, sendEmail?: (to: string, subject: string, text: string) => Promise<void>, allowUnverified = false) {
+  const registration = getRegistrationSettings(production, Boolean(sendEmail), allowUnverified)
   return {
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
       maxPasswordLength: 128,
-      disableSignUp: production && !sendEmail,
-      requireEmailVerification: production,
+      disableSignUp: !registration.registrationAvailable,
+      requireEmailVerification: registration.requireEmailVerification,
       revokeSessionsOnPasswordReset: true,
       ...(sendEmail && {
         async sendResetPassword({ user, url }) {

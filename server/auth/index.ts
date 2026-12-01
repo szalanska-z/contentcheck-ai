@@ -30,7 +30,7 @@ function createAuth() {
   const settings = production ? getEmailSettings() : undefined
   const sendEmail = settings ? createAuthEmail(settings) : undefined
   return betterAuth({
-    ...authOptions(production, sendEmail),
+    ...authOptions(production, sendEmail, process.env.AUTH_ALLOW_UNVERIFIED_SIGNUP === 'true'),
     baseURL: baseURL.origin,
     secret: BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: 'pg', schema, transaction: true }),

@@ -1,5 +1,7 @@
 # ContentCheck AI
 
+[Live site on Vercel](https://contentcheck-ai.vercel.app)
+
 ContentCheck AI helps editors review HTML before publishing. The Polish-language Nuxt application has local account registration, cookie-based sessions, and a private report history.
 
 ## Problem and solution
@@ -61,7 +63,7 @@ Playwright starts a separate Nuxt server on port 3210 with a migrated in-memory 
 
 The browser submits forms to the Better Auth Nitro catch-all route. The global panel guard loads `GET /api/session` with the incoming cookie during SSR and with same-origin cookies on client navigation. The endpoint calls the server session helper and returns only the account ID and name. Better Auth owns password hashing, expiry and logout. Authentication limits use the PostgreSQL `rate_limit` table. Sign-in allows five attempts per minute per IP, and sign-up allows three per ten minutes per IP. Vercel keys requests by its forwarding header, and local development uses the socket address.
 
-Production builds require an HTTPS origin and use secure session cookies. Public signup requires explicitly enabled email delivery. When enabled, Better Auth sends a verification link before login and revokes existing sessions after a password reset. Unverified local accounts are intended for development.
+Production builds require an HTTPS origin and use secure session cookies. For portfolio signup without email delivery, set `AUTH_ALLOW_UNVERIFIED_SIGNUP=true` in Vercel Production and redeploy. Keep `AUTH_ENABLE_PUBLIC_SIGNUP=false` for this mode. Better Auth signs users in immediately. Email ownership confirmation and password recovery are unavailable in this mode. If email delivery is enabled and configured, verification takes precedence and password reset revokes existing sessions.
 
 ## Architecture and milestones
 
